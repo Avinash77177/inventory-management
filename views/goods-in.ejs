@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Receive Stock - Supermarket</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <h2>🛒 SuperMarket Stock System</h2>
+        <ul>
+            <li><a href="/">Dashboard</a></li>
+            <li><a href="/goods-in">Receive Stock</a></li>
+            <li><a href="/goods-out">Sales / Issue</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div class="form-container">
+            <h2>Receive Stock - Goods In</h2>
+            
+            <form action="/goods-in" method="POST">
+                <div class="form-group">
+                    <label>Item Code / Barcode:</label>
+                    <input type="text" name="code" id="code" required autofocus placeholder="Scan or type code...">
+                </div>
+                
+                <div class="form-group">
+                    <label>Quantity Received:</label>
+                    <input type="number" name="qty" required min="1" placeholder="Enter quantity">
+                </div>
+                
+                <button type="submit">Process Goods In</button>
+            </form>
+            
+            <% if (message) { %>
+                <div class="message success">
+                    ✓ <%= message %>
+                </div>
+            <% } %>
+            
+            <% if (error) { %>
+                <div class="message error">
+                    ⚠️ <%= error %>
+                </div>
+            <% } %>
+        </div>
+        
+        <div class="recent-items">
+            <h3>📋 Common Items</h3>
+            <div id="commonItems">
+                <span class="item-tag" onclick="setCode('GR-001')">Rice 5kg</span>
+                <span class="item-tag" onclick="setCode('GR-002')">Flour 2kg</span>
+                <span class="item-tag" onclick="setCode('DAIRY-001')">Fresh Milk</span>
+                <span class="item-tag" onclick="setCode('BEV-001')">Coca Cola</span>
+                <span class="item-tag" onclick="setCode('SNACKS-001')">Potato Chips</span>
+                <span class="item-tag" onclick="setCode('FRESH-001')">Apples</span>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function setCode(code) {
+            document.getElementById('code').value = code;
+            document.getElementById('code').focus();
+        }
+        
+        // Auto-focus on page load
+        document.getElementById('code').focus();
+    </script>
+</body>
+</html>

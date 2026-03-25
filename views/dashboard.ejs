@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Supermarket Stock Manager</title>
+    <link rel="stylesheet" href="css/style.css">
+    
+</head>
+<body>
+
+    <nav class="navbar">
+        <h2>🛒 SuperMarket Stock System</h2>
+        <ul>
+            <li><a href="/">Dashboard</a></li>
+            <li><a href="/goods-in">Receive Stock</a></li>
+            <li><a href="/goods-out">Sales / Issue</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <h2>Current Stock Status</h2>
+        
+        <div class="stats">
+            <span>Total Items: <%= items.length %></span>
+            <span>Low Stock: <%= items.filter(i => i.qty_on_hand <= i.min_qty).length %></span>
+            <span>In Stock: <%= items.filter(i => i.qty_on_hand > i.min_qty).length %></span>
+        </div>
+
+        <input type="text" id="search" placeholder="🔍 Search by code or product name..." class="search" onkeyup="filterTable()">
+
+        <table id="stockTable">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Min Level</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% items.forEach(item => { 
+                    let bgColor = '';
+                    let status = 'OK';
+                    if (item.qty_on_hand === 0) {
+                        bgColor = '#ffcccc';
+                        status = 'OUT OF STOCK';
+                    } else if (item.qty_on_hand <= item.min_qty) {
+                        bgColor = '#fff3cd';
+                        status = 'LOW STOCK';
+                    }
+                    
+                    // Get category from code prefix
+                    let category = item.item_code.split('-')[0];
+                %>
+                    <tr style="background-color: <%= bgColor %>">
+                        <td><strong><%= item.item_code %></strong></span></td>
+                        <td><%= item.item_name %></td>
+                        <td style="font-weight: bold;"><%= item.qty_on_hand %> pcs</td>
+                        <td><%= item.min_qty %> pcs</td>
+                        <td><%= status %></td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function filterTable() {
+            let input = document.getElementById('search');
+            let filter = input.value.toUpperCase();
+            let table = document.getElementById('stockTable');
+            let tr = table.getElementsByTagName('tr');
+            
+            for (let i = 1; i < tr.length; i++) {
+                let codeCell = tr[i].getElementsByTagName('td')[0];
+                let nameCell = tr[i].getElementsByTagName('td')[1];
+                if (codeCell && nameCell) {
+                    let codeValue = codeCell.textContent || codeCell.innerText;
+                    let nameValue = nameCell.textContent || nameCell.innerText;
+                    tr[i].style.display = codeValue.toUpperCase().indexOf(filter) > -1 || nameValue.toUpperCase().indexOf(filter) > -1 ? '' : 'none';
+                }
+            }
+        }
+    </script>
+</body>
+</html>

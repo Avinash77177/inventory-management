@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sales / Issue - Supermarket</title>
+    <link rel="stylesheet" href="css/style.css">
+    
+</head>
+<body>
+
+    <nav class="navbar">
+        <h2>🛒 SuperMarket Stock System</h2>
+        <ul>
+            <li><a href="/">Dashboard</a></li>
+            <li><a href="/goods-in">Receive Stock</a></li>
+            <li><a href="/goods-out">Sales / Issue</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div class="form-container">
+            <h2>Sales / Issue - Goods Out</h2>
+            
+            <form action="/goods-out" method="POST" id="goodsOutForm">
+                <div class="form-group">
+                    <label>Item Code / Barcode:</label>
+                    <input type="text" name="code" id="code" required autofocus placeholder="Scan or type code...">
+                </div>
+                
+                <div id="stockInfo" class="current-stock"></div>
+                
+                <div class="form-group">
+                    <label>Quantity to Sell:</label>
+                    <input type="number" name="qty" id="qty" required min="1" placeholder="Enter quantity">
+                </div>
+                
+                <button type="submit">Process Sale</button>
+            </form>
+            
+            <% if (message) { %>
+                <div class="message success">
+                    ✓ <%= message %>
+                </div>
+            <% } %>
+            
+            <% if (error) { %>
+                <div class="message error">
+                    ⚠️ <%= error %>
+                </div>
+            <% } %>
+        </div>
+        
+        <div class="recent-items">
+            <h3>📋 Popular Items</h3>
+            <div id="popularItems">
+                <span class="item-tag" onclick="setCode('GR-001')">Rice 5kg</span>
+                <span class="item-tag" onclick="setCode('DAIRY-001')">Fresh Milk</span>
+                <span class="item-tag" onclick="setCode('BEV-001')">Coca Cola</span>
+                <span class="item-tag" onclick="setCode('SNACKS-001')">Potato Chips</span>
+                <span class="item-tag" onclick="setCode('FRESH-002')">Bananas</span>
+                <span class="item-tag" onclick="setCode('CANNED-002')">Tuna</span>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Store current stock levels
+        const stockData = {
+            <% items.forEach(item => { %>
+                '<%= item.item_code %>': { name: '<%= item.item_name %>', qty: <%= item.qty_on_hand %>, min: <%= item.min_qty %> },
+            <% }); %>
+        };
+        
+        function setCode(code) {
+            document.getElementById('code').value = code;
+            checkStock(code);
+            document.getElementById('code').focus();
+        }
+        
+        function checkStock(code) {
+            const stockInfo = document.getElementById('stockInfo');
+            if (stockData[code]) {
+                let warning = '';
+                if (stockData[code].qty <= stockData[code].min) {
+                    warning = '<span style="color: #ff9800;">⚠️ Low stock alert!</span><br>';
+                }
+                stockInfo.innerHTML = `
+                    <strong>Product:</strong> ${stockData[code].name}<br>
+                    <strong>Current Stock:</strong> ${stockData[code].qty} units<br>
+                    ${warning}
+                    <strong>Max sellable:</strong> ${stockData[code].qty} units
+                `;
+                stockInfo.classList.add('show');
+                
+                // Set max attribute on quantity input
+                document.getElementById('qty').max = stockData[code].qty;
+            } else {
+                stockInfo.innerHTML = '<span style="color: #e74c3c;">❌ Item code not found!</span>';
+                stockInfo.classList.add('show');
+                document.getElementById('qty').max = 0;
+            }
+        }
+        
+        document.getElementById('code').addEventListener('blur', function() {
+            checkStock(this.value);
+        });
+        
+        document.getElementById('code').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                checkStock(this.value);
+                document.getElementById('qty').focus();
+            }
+        });
+        
+        // Auto-focus on page load
+        document.getElementById('code').focus();
+    </script>
+</body>
+</html>
